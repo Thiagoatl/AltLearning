@@ -19,11 +19,44 @@ public class BrevoEmailService(
 {
     public async Task SendAsync(string toEmail, string toName, string subject, string htmlContent)
     {
-        var senderEmail = config["Smtp:SenderEmail"] ?? config["Brevo:SenderEmail"] ?? "no-reply@altlearning.dev";
-        var senderName = config["Smtp:SenderName"] ?? config["Brevo:SenderName"] ?? "AltLearning";
+        var senderEmail = config["Brevo:SenderEmail"] ?? config["Smtp:SenderEmail"] ?? "no-reply@altlearning.dev";
+        var senderName = config["Brevo:SenderName"] ?? config["Smtp:SenderName"] ?? "AltLearning";
         var wrappedHtml = WrapLayout(subject, htmlContent);
 
-        // 1) Tenta Brevo SMTP (xsmtpsib-...) se Smtp:User e Smtp:Password estiverem configurados
+        // 1) Prioriza Brevo REST API via HTTPS (porta 443 — funciona 100% no Render Free!)
+        var apiKey = config["Brevo:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            try
+            {
+                var client = httpClientFactory.CreateClient("Brevo");
+                client.Timeout = TimeSpan.FromSeconds(8);
+                using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email");
+                req.Headers.Add("api-key", apiKey);
+                req.Content = JsonContent.Create(new
+                {
+                    sender = new { name = senderName, email = senderEmail },
+                    to = new[] { new { email = toEmail, name = toName } },
+                    subject,
+                    htmlContent = wrappedHtml
+                });
+
+                using var response = await client.SendAsync(req);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var body = await response.Content.ReadAsStringAsync();
+                    logger.LogWarning("Falha ao enviar e-mail via Brevo API: {Status} - {Body}", response.StatusCode, body);
+                }
+                return;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Erro ao enviar e-mail via Brevo HTTPS API para {Email}.", toEmail);
+                return;
+            }
+        }
+
+        // 2) Fallback SMTP (local) com timeout curto de 6s
         var smtpUser = config["Smtp:User"];
         var smtpPass = config["Smtp:Password"];
         if (!string.IsNullOrWhiteSpace(smtpUser) && !string.IsNullOrWhiteSpace(smtpPass))
@@ -35,6 +68,7 @@ public class BrevoEmailService(
                 using var client = new SmtpClient(host, port)
                 {
                     EnableSsl = true,
+                    Timeout = 6000,
                     Credentials = new NetworkCredential(smtpUser, smtpPass)
                 };
                 using var msg = new MailMessage
@@ -45,38 +79,14 @@ public class BrevoEmailService(
                     IsBodyHtml = true
                 };
                 msg.To.Add(new MailAddress(toEmail, toName));
-                await client.SendMailAsync(msg);
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+                await client.SendMailAsync(msg, cts.Token);
                 return;
             }
             catch (Exception ex)
             {
                 logger.LogWarning(ex, "Falha ao enviar e-mail via Brevo SMTP para {Email}.", toEmail);
             }
-        }
-
-        // 2) Tenta Brevo REST API (xkeysib-...) se configurado
-        var apiKey = config["Brevo:ApiKey"];
-        if (!string.IsNullOrWhiteSpace(apiKey))
-        {
-            var client = httpClientFactory.CreateClient("Brevo");
-            client.DefaultRequestHeaders.Remove("api-key");
-            client.DefaultRequestHeaders.Add("api-key", apiKey);
-
-            var payload = new
-            {
-                sender = new { name = senderName, email = senderEmail },
-                to = new[] { new { email = toEmail, name = toName } },
-                subject,
-                htmlContent = wrappedHtml
-            };
-
-            var response = await client.PostAsJsonAsync("https://api.brevo.com/v3/smtp/email", payload);
-            if (!response.IsSuccessStatusCode)
-            {
-                var body = await response.Content.ReadAsStringAsync();
-                logger.LogWarning("Falha ao enviar e-mail via Brevo API: {Status} - {Body}", response.StatusCode, body);
-            }
-            return;
         }
 
         logger.LogInformation(
@@ -139,7 +149,7 @@ public class BrevoEmailService(
               {innerHtml}
             </div>
             <div style="padding:14px 24px;background:#f1f5f9;color:#64748b;font-size:12px;">
-              {title} • Enviado via Brevo SMTP
+              {title} • Enviado via Brevo
             </div>
           </div>
         </body>

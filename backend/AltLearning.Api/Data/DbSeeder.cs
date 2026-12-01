@@ -1,6 +1,8 @@
 using System.Text.Json;
 using AltShop.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AltShop.Api.Data;
 
@@ -19,6 +21,18 @@ public static class DbSeeder
     public static async Task SeedAsync(AppDbContext db)
     {
         await db.Database.EnsureCreatedAsync();
+
+        // No Neon/PostgreSQL, EnsureCreatedAsync pula a criação se já existir qualquer outra tabela no banco.
+        // Verifica se "Courses" existe; se não, força CreateTablesAsync().
+        try
+        {
+            await db.Courses.AnyAsync();
+        }
+        catch
+        {
+            var creator = db.Database.GetService<IRelationalDatabaseCreator>();
+            await creator.CreateTablesAsync();
+        }
 
         if (db.Database.IsSqlite())
         {

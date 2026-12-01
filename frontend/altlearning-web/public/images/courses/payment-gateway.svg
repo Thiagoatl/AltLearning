@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="55%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg3)"/>
+  <circle cx="650" cy="110" r="160" fill="#34d399" fill-opacity="0.18"/>
+  <circle cx="150" cy="360" r="140" fill="#38bdf8" fill-opacity="0.16"/>
+  <rect x="110" y="105" width="360" height="225" rx="26" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.3"/>
+  <rect x="148" y="148" width="60" height="42" rx="8" fill="#fbbf24" fill-opacity="0.85"/>
+  <rect x="148" y="220" width="240" height="16" rx="8" fill="#ffffff" fill-opacity="0.65"/>
+  <rect x="148" y="256" width="130" height="14" rx="7" fill="#a7f3d0" fill-opacity="0.6"/>
+  <text x="148" y="302" fill="#ffffff" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="700">ALTPAY GATEWAY</text>
+  <rect x="520" y="140" width="175" height="155" rx="22" fill="#ffffff" fill-opacity="0.12" stroke="#6ee7b7" stroke-opacity="0.5"/>
+  <path d="M560 220 L595 250 L655 182" stroke="#6ee7b7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="607" y="280" text-anchor="middle" fill="#d1fae5" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="700">HMAC WEBHOOK</text>
+</svg>

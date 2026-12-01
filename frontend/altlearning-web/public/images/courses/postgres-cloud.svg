@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg4)"/>
+  <circle cx="670" cy="340" r="170" fill="#38bdf8" fill-opacity="0.16"/>
+  <g transform="translate(150, 95)">
+    <ellipse cx="110" cy="40" rx="100" ry="30" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="4"/>
+    <path d="M10 40 V120 C10 137 55 150 110 150 C165 150 210 137 210 120 V40" fill="#0284c7" fill-opacity="0.25" stroke="#7dd3fc" stroke-width="4"/>
+    <path d="M10 120 V200 C10 217 55 230 110 230 C165 230 210 217 210 200 V120" fill="#0284c7" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="4"/>
+  </g>
+  <rect x="425" y="108" width="290" height="230" rx="22" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22"/>
+  <text x="455" y="160" fill="#7dd3fc" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="800">POSTGRESQL</text>
+  <rect x="455" y="184" width="220" height="14" rx="7" fill="#e0f2fe" fill-opacity="0.5"/>
+  <rect x="455" y="212" width="180" height="14" rx="7" fill="#bae6fd" fill-opacity="0.4"/>
+  <rect x="455" y="256" width="185" height="42" rx="12" fill="#0ea5e9" fill-opacity="0.4" stroke="#7dd3fc"/>
+  <text x="547" y="283" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="700">NEON SERVERLESS</text>
+</svg>

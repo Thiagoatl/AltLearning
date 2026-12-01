@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+**/appsettings.Development.json
+backend/AltLearning.Api/wwwroot/uploads/
+
+# Node / React
+node_modules/
+dist/
+.env
+.env.local
+
+# IDE
+.vs/
+.vscode/
+*.user
